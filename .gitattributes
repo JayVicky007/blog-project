@@ -1,0 +1,7 @@
+# Ignore third-party downloaded dependencies from language stats
+node_modules/** linguist-vendored
+
+# Ensure your actual Python, HTML, CSS, and JS/JSX files are counted
+*.py linguist-detectable=true
+*.js linguist-detectable=true
+*.jsx linguist-detectable=true

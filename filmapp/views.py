@@ -3,7 +3,7 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from .models import Blog
+from .models import Blog, Category, Contact, Comment
 from .forms import BlogForm, RegistrationForm, ContactForm, CommentForm
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -11,22 +11,25 @@ from .forms import CommentForm
 
 
 def home(request):
-    # Retrieve all blog posts
-    all_blogs = Blog.objects.all().order_by('-created_at')
+    posts = Blog.objects.all().order_by('-created_at')
+    categories = Category.objects.all()
 
-    # Set the number of blog posts to display per page
+    category_id = request.GET.get('category')
+    if category_id:
+        posts = posts.filter(category_id=category_id)
+
     blogs_per_page = 3
-
-    # Create a Paginator instance
-    paginator = Paginator(all_blogs, blogs_per_page)
-
-    # Get the current page number from the request's GET parameters
+    paginator = Paginator(posts, blogs_per_page)
     page_number = request.GET.get('page')
-
-    # Get the Page object for the current page
     page = paginator.get_page(page_number)
 
-    return render(request, 'filmapp/home.html', {'page': page})
+    context = {
+        'posts': posts,
+        'categories': categories,
+        'page': page,   # include page here
+    }
+
+    return render(request, 'filmapp/home.html', context)
 
 
 def admin_posts(request):

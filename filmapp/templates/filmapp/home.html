@@ -55,16 +55,19 @@
 
         </div>
         
+
 <!-- Sidebar Column -->
 <div class="col-md-2 p-3" style="background-color: #f5ebeb; color: #888585; border-right: 1px solid #ccc; box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.1);">
     <ul class="list-unstyled">
         {% if user.is_authenticated %}
         <!-- Display this if the user is logged in -->
-        <li class="mb-2">
-            <p>You are logged in as <strong><a href="{% url 'filmapp:author_posts' author_id=user.id %}">{{ user.username }}</a></strong></p>
+        <li class="mb-3">
+            <!-- ⚡ FIXED: Swapped author_id=user.id to user.pk for reliable context rendering -->
+            <p class="mb-1" style="font-size: 0.9rem;">Logged in as:</p>
+            <strong><a href="{% url 'filmapp:author_posts' user.pk %}" style="color: #292a2c;">{{ user.username }}</a></strong>
         </li>
-        <li class="mb-2">
-            <a class="nav-link" href="{% url 'filmapp:logout_user' %}">
+        <li class="mb-4">
+            <a class="nav-link" href="{% url 'filmapp:logout_user' %}" style="color: #c92a2a; font-weight: 500;">
                 <i class="fa fa-sign-out mr-2"></i> Log Out
             </a>
         </li>
@@ -75,14 +78,37 @@
                 <i class="fa fa-sign-in mr-2"></i> Log In
             </a>
         </li>
-        <li class="mb-2">
+        <li class="mb-4">
             <a class="nav-link" href="/register/">
                 <i class="fa-solid fa-user-plus"></i> Register
             </a>
         </li>
         {% endif %}
+
+        <hr style="border-top: 1px solid #ccc; margin: 15px 0;">
+
+        <!-- 🎬 MOVIE GENRES SECTION -->
+        <li>
+            <h6 style="color: #292a2c; font-family: 'Montserrat Bold', sans-serif; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; margin-bottom: 12px;">
+                <i class="fa-solid fa-film"></i> Movie Genres
+            </h6>
+            <div class="d-flex flex-column gap-1">
+                <!-- Fallback to 'home' to clear filters -->
+                <a href="{% url 'filmapp:home' %}" class="badge py-2 px-3 text-start" style="background-color: #292a2c; color: goldenrod; border-radius: 4px; font-size: 0.85rem;">
+                    All Reviews
+                </a>
+                
+{% for cat in categories %}
+    <!-- 🔗 UPDATED HREF: Passes the specific category ID to the home URL -->
+    <a href="{% url 'filmapp:home' %}?category={{ cat.id }}" class="badge py-2 px-3 text-start text-white" style="background-color: #4a4b4d; border-radius: 4px; font-size: 0.85rem; transition: 0.2s;" onmouseover="this.style.backgroundColor='#ff0000'" onmouseout="this.style.backgroundColor='#4a4b4d'">
+        {{ cat.name }} <span class="float-end text-muted" style="font-size: 0.75rem;">({{ cat.blogs.count }})</span>
+    </a>
+{% empty %}
+    <span class="text-muted" style="font-size: 0.85rem; font-style: italic;">No genres created yet.</span>
+{% endfor %}            </div>
+        </li>
     </ul>
-    </div>
+</div>
 
 
 </div>

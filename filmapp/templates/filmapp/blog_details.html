@@ -42,7 +42,7 @@
                     {% for comment in blog.comments.all %}
                     <div class="comment">
                         <div class="comment-header">
-                            <strong><a href="{% url 'filmapp:author_posts' author_id=blog.author.id %}">{{ comment.user.username }}</a></strong> - {{ comment.created_at|date:"F d, Y" }}
+                            <strong><a href="{% url 'filmapp:author_posts' author_id=comment.user.id %}">{{ comment.user.username }}</a></strong> - {{ comment.created_at|date:"F d, Y" }}
                         </div>
                         <div class="comment-body">
                             {{ comment.text }}

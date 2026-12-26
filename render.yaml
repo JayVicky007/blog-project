@@ -1,0 +1,23 @@
+databases:
+  - name: filmshift-db
+    plan: free
+    databaseName: filmshift
+    user: filmshift
+
+services:
+  - type: web
+    name: filmshift-blog
+    runtime: python
+    plan: free
+    healthCheckPath: /
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate && gunicorn filmshift.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: filmshift-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"

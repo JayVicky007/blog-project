@@ -18,14 +18,14 @@
                 </p>
                 {{ blog.content }}
 
-                <!-- Add Edit Post link if user is authenticated and is the author -->
-                {% if user.is_authenticated and user == blog.author %}
+                <!-- Show management controls to the author and superusers -->
+                {% if user.is_authenticated and user == blog.author or user.is_superuser %}
                 <form method="get" action="{% url 'filmapp:edit_blog' pk=blog.pk %}">
                     <button type="submit" class="btn btn-primary">Modify Post</button>
                 </form>
                 {% endif %}            
 
-                {% if user.is_authenticated and user == blog.author %}
+                {% if user.is_authenticated and user == blog.author or user.is_superuser %}
                 <form method="post" action="{% url 'filmapp:delete_blog' pk=blog.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger">Delete Post</button>

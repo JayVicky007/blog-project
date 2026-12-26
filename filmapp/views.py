@@ -3,11 +3,11 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from .models import Blog, Category, Contact, Comment
 from .forms import BlogForm, RegistrationForm, ContactForm, CommentForm
 from django.core.paginator import Paginator
 from django.db.models import Q
-from .forms import CommentForm
 
 
 def home(request):
@@ -135,11 +135,6 @@ def logout_user(request):
     return redirect('filmapp:login')
 
 
-def blog_details(request, pk):
-    blog = Blog.objects.get(pk=pk)
-    return render(request, "filmapp/blog_details.html", {"blog": blog})
-
-
 def search(request):
     query = request.GET.get('q')  # Get the search query from the request's GET parameters
     results = []
@@ -159,38 +154,38 @@ def author_posts(request, author_id):
 
 
 def blog_details(request, pk):
-    blog = Blog.objects.get(pk=pk)
+    blog = get_object_or_404(Blog, pk=pk)
     comment_form = CommentForm()  # Create an instance of the CommentForm
-
-    if request.method == 'POST':
-        comment_form = CommentForm(request.POST)
-        if comment_form.is_valid():
-            comment = comment_form.save(commit=False)
-            comment.blog = blog
-            comment.user = request.user  # Assuming users are logged in when commenting
-            comment.save()
-            return redirect('filmapp:blog_details', pk=pk)
 
     return render(request, "filmapp/blog_details.html", {"blog": blog, "comment_form": comment_form})
 
 
+def _get_blog_for_management(request, pk):
+    blog = get_object_or_404(Blog, pk=pk)
+    if blog.author_id != request.user.id and not request.user.is_superuser:
+        raise PermissionDenied
+    return blog
+
+
+@login_required(login_url='filmapp:login')
 def add_comment(request, pk):
+    if request.method != 'POST':
+        return redirect('filmapp:blog_details', pk=pk)
+
     blog = get_object_or_404(Blog, pk=pk)
-    
-    if request.method == 'POST':
-        comment_form = CommentForm(request.POST)
-        if comment_form.is_valid():
-            comment = comment_form.save(commit=False)
-            comment.blog = blog
-            comment.user = request.user  # Assuming users are logged in when commenting
-            comment.save()
-            return redirect('filmapp:blog_details', pk=pk)
-    else:
-        return redirect('filmapp:blog_details', pk=pk)  # Redirect back to blog details if the form is invalid
+    comment_form = CommentForm(request.POST)
+    if comment_form.is_valid():
+        comment = comment_form.save(commit=False)
+        comment.blog = blog
+        comment.user = request.user
+        comment.save()
+
+    return redirect('filmapp:blog_details', pk=pk)
 
 
+@login_required(login_url='filmapp:login')
 def edit_blog(request, pk):
-    blog = get_object_or_404(Blog, pk=pk)
+    blog = _get_blog_for_management(request, pk)
 
     if request.method == 'POST':
         form = BlogForm(request.POST, request.FILES, instance=blog)
@@ -203,8 +198,9 @@ def edit_blog(request, pk):
     return render(request, 'filmapp/edit_blog.html', {'form': form, 'blog': blog})
 
 
+@login_required(login_url='filmapp:login')
 def delete_blog(request, pk):
-    blog = get_object_or_404(Blog, pk=pk)
+    blog = _get_blog_for_management(request, pk)
 
     if request.method == 'POST':
         blog.delete()

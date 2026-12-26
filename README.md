@@ -46,6 +46,9 @@ Alternatively, activate the environment from Command Prompt:
 .venv312\Scripts\activate.bat
 ```
 
+Do not run `activate.bat` in PowerShell. PowerShell does not inherit the environment
+changes from the Command Prompt script. Use `Activate.ps1` in PowerShell instead.
+
 Deactivate it with:
 
 ```powershell
@@ -72,7 +75,14 @@ Create or update `.env` in the project root:
 ```dotenv
 SECRET_KEY=django-insecure-local-development-key-change-before-production
 DATABASE_URL=sqlite:///db.sqlite3
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 ```
+
+These values enable Django's local development behavior and allow requests for
+`localhost` and `127.0.0.1`. `DEBUG` defaults to `False` if it is not set, so
+production deployments should explicitly configure `DEBUG=False` and set
+`ALLOWED_HOSTS` to their actual domain names.
 
 Do not commit `.env` or production secrets. The `.env` file is ignored by Git.
 
@@ -81,6 +91,21 @@ For PostgreSQL, set `DATABASE_URL` to a valid database URL, for example:
 ```dotenv
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME
 ```
+
+## Deploying a demo to Render
+
+The repository includes a `render.yaml` Blueprint for a free demo deployment.
+Push the repository to GitHub, then in Render select **New +** ->
+**Blueprint** and connect this repository. Render will create the web service
+and PostgreSQL database, install dependencies, collect static files, apply
+migrations, and start Gunicorn. After the first deploy, create an admin account
+from the service's Shell with `python manage.py createsuperuser`.
+
+The free tier is for demos only: free web services can sleep when idle, their
+local filesystem is temporary, and free PostgreSQL databases expire after 30
+days. Uploaded images are not configured for production serving or durable
+storage in this demo. Do not store important content there. Use a persistent
+database and object storage for a long-lived blog.
 
 ## Database and admin
 
